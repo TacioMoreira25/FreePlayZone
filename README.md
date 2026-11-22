@@ -1,6 +1,6 @@
 # 🎮 FreePlayZone
 
-> **Plataforma Web Full Stack para catálogo, gerenciamento e recomendação inteligente de jogos gratuitos com IA Generativa.**
+> **Plataforma Web Full Stack para catálogo, gerenciamento de biblioteca pessoal e recomendação inteligente de jogos gratuitos utilizando IA Generativa (Google Gemini + RAWG API) e autenticação stateless JWT.**
 
 ![Java](https://img.shields.io/badge/Java_17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot_3-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
@@ -12,9 +12,18 @@
 
 ---
 
-## 🏛️ Arquitetura e Estrutura do Projeto
+## 🏛️ Arquitetura e Fluxo de Dados
 
-O repositório segue uma organização Full Stack limpa e desacoplada entre API e cliente web:
+O repositório segue uma arquitetura Full Stack desacoplada (`back/` e `front/`) com orquestração de APIs externas e proteção de rotas no backend:
+
+```mermaid
+flowchart LR
+    User["SPA React + Vite\n(Axios + JWT Interceptor)"] -->|Bearer Token| Sec["Spring Security\n(JWT Filter + BCrypt)"]
+    Sec --> API["Spring Boot 3 API\n(Controllers & Services)"]
+    API -->|JPA / Hibernate| DB["PostgreSQL\n(Usuários & Biblioteca)"]
+    API -->|Prompt NLP| Gemini["Google Gemini API\n(Extração de Preferências)"]
+    API -->|Consulta Catálogo| RAWG["RAWG API\n(Metadados de Jogos)"]
+```
 
 ```text
 FreePlayZone/
@@ -22,18 +31,16 @@ FreePlayZone/
 └── front/           # Interface Web em React.js, Vite e Tailwind CSS
 ```
 
-### 🛡️ Destaques Técnicos & Decisões de Engenharia
+---
 
-1. **Autenticação e Autorização Stateless (`back/`):**
-   - Cadastro de usuários com hashing criptográfico de senhas (`BCrypt`).
-   - Sessão stateless baseada em **JWT (JSON Web Token)** validada via filtro de segurança customizado no **Spring Security**.
-2. **Motor de Recomendação com IA Generativa (`back/`):**
-   - Integração com a **Google Gemini API** para Processamento de Linguagem Natural (NLP), interpretando preferências descritas em texto livre pelo usuário.
-   - Cruzamento inteligente dos parâmetros extraídos pela IA com o catálogo global da **RAWG API** para retornar sugestões precisas.
-3. **Persistência Relacional e Mapeamento:**
-   - Modelagem relacional com **Spring Data JPA / Hibernate** sobre **PostgreSQL / MySQL**, garantindo integridade na gestão de bibliotecas pessoais de jogos.
-4. **Experiência de Usuário Reativa (`front/`):**
-   - SPA construída em **React.js** com **Vite** e **Tailwind CSS**, utilizando **Axios** (com interceptors de autenticação JWT) e **React Router DOM** para navegação protegida.
+## 🛡️ Decisões Técnicas & Trade-offs
+
+| Desafio Técnico | Decisão Adotada | Por que esta escolha (Trade-off)? |
+| :--- | :--- | :--- |
+| **Autenticação escalável** entre SPA e API | **JWT Stateless + BCrypt** via filtro customizado no Spring Security | Elimina estado de sessão em memória no servidor (facilitando escala horizontal) e protege senhas com hashing adaptativo. |
+| **Segurança de chaves externas** (Gemini & RAWG) | **Orquestração 100% no Backend** | Evita expor API Keys no bundle JavaScript do navegador e permite normalizar os DTOs antes de entregar ao React. |
+| **Busca por intenção em texto livre** | **Gemini API (NLP) + Cruzamento com RAWG API** | Permite que o usuário descreva preferências em linguagem natural em vez de filtros rígidos, cruzando parâmetros extraídos com um catálogo real. |
+| **Controle de rotas autenticadas no cliente** | **Axios Interceptors + React Router DOM** | Centraliza a injeção do header `Authorization` e o tratamento de respostas `401 Unauthorized` sem duplicar lógica nos componentes. |
 
 ---
 
@@ -42,7 +49,7 @@ FreePlayZone/
 ### Pré-requisitos
 - JDK 17+ e Maven 3.8+
 - Node.js 18+ e npm
-- Banco de dados relacional (PostgreSQL ou MySQL)
+- PostgreSQL (ou MySQL)
 - Chaves de API da [RAWG](https://rawg.io/apidocs) e do [Google AI Studio (Gemini)](https://aistudio.google.com/)
 
 ### 1. Clonar o repositório
@@ -52,7 +59,7 @@ cd FreePlayZone
 ```
 
 ### 2. Configurar e Iniciar o Backend (`back/`)
-Configure as variáveis de ambiente no `back/src/main/resources/application.properties`:
+Configure as variáveis no `back/src/main/resources/application.properties`:
 ```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/freeplayzone
 spring.datasource.username=seu_usuario
