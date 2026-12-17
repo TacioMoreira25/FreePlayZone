@@ -2,6 +2,8 @@ package com.freeplayzone.FreePlayZone.infra.client;
 
 import com.freeplayzone.FreePlayZone.dto.GamesResponseDTO;
 import com.freeplayzone.FreePlayZone.dto.RawgResponseDTO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -17,6 +19,7 @@ import java.util.List;
 @Service
 public class RawgService {
 
+    private static final Logger log = LoggerFactory.getLogger(RawgService.class);
     private static final String RAWG_API = "https://api.rawg.io/api/games";
     private final String apiKey;
     private final RestTemplate restTemplate;
@@ -65,8 +68,7 @@ public class RawgService {
                     });
                 }
             } catch (Exception e) {
-                System.out.println("Erro ao buscar jogos do gênero: " + genre);
-                e.printStackTrace();
+                log.error("Erro ao buscar jogos do gênero: {}", genre, e);
             }
         }
         return games;

@@ -3,6 +3,8 @@ package com.freeplayzone.FreePlayZone.infra.client;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.genai.Client;
 import com.google.genai.types.GenerateContentResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +14,8 @@ import java.util.List;
 @Service
 public class GeminiService
 {
+    private static final Logger log = LoggerFactory.getLogger(GeminiService.class);
+
     @Value("${gemini.api.key}")
     private String apiKey;
 
@@ -34,7 +38,7 @@ public class GeminiService
                     prompt, null);
 
             String output = response.text();
-            System.out.println("Resposta Gemini API: " + output);
+            log.debug("Resposta Gemini API: {}", output);
 
             output = output.strip();
             if (output.startsWith("```json"))

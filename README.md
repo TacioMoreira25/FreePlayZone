@@ -1,9 +1,8 @@
-# 🎮 FreePlayZone
-
-[![FreePlayZone CI](https://github.com/TacioMoreira25/FreePlayZone/actions/workflows/ci.yml/badge.svg)](https://github.com/TacioMoreira25/FreePlayZone/actions/workflows/ci.yml)
+# FreePlayZone — Catálogo e Recomendação de Jogos com IA
 
 > **Plataforma Web Full Stack para catálogo, gerenciamento de biblioteca pessoal e recomendação inteligente de jogos gratuitos utilizando IA Generativa (Google Gemini + RAWG API) e autenticação stateless JWT.**
 
+[![FreePlayZone CI](https://github.com/TacioMoreira25/FreePlayZone/actions/workflows/ci.yml/badge.svg)](https://github.com/TacioMoreira25/FreePlayZone/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java_17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot_3-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
 ![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge&logo=spring-security&logoColor=white)
@@ -11,10 +10,11 @@
 ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Google Gemini](https://img.shields.io/badge/Gemini_AI-4285F4?style=for-the-badge&logo=google&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
 ---
 
-## 🏛️ Arquitetura e Fluxo de Dados
+## Arquitetura e Fluxo de Dados
 
 O repositório segue uma arquitetura Full Stack desacoplada (`back/` e `front/`) com orquestração de APIs externas e proteção de rotas no backend:
 
@@ -29,13 +29,17 @@ flowchart LR
 
 ```text
 FreePlayZone/
-├── back/            # Backend API RESTful em Java 17+ e Spring Boot 3
-└── front/           # Interface Web em React.js, Vite e Tailwind CSS
+├── .github/workflows/ci.yml  # Pipeline CI (Maven + JUnit 5/Mockito)
+├── back/                     # Backend API RESTful em Java 17 e Spring Boot 3
+│   └── Dockerfile
+├── front/                    # Interface Web em React.js, Vite e Tailwind CSS
+├── docker-compose.yml        # Orquestração PostgreSQL + Backend
+└── .env.example              # Modelo de variáveis de ambiente
 ```
 
 ---
 
-## 🛡️ Decisões Técnicas & Trade-offs
+## Decisões Técnicas & Trade-offs
 
 | Desafio Técnico | Decisão Adotada | Por que esta escolha (Trade-off)? |
 | :--- | :--- | :--- |
@@ -46,7 +50,7 @@ FreePlayZone/
 
 ---
 
-## ⚡ Como Executar o Projeto
+## Como Executar o Projeto
 
 ### Pré-requisitos
 - JDK 17+ e Maven 3.8+
@@ -67,22 +71,17 @@ docker compose up --build
 ```
 > O PostgreSQL e a API Spring Boot sobem integrados na porta `8080`.
 
-### 3. Testes Automatizados (JUnit 5 + Mockito)
-```bash
-cd back
-./mvnw test
+### 3. Configurar e Iniciar o Backend (`back/`, sem Docker)
+Defina as variáveis de ambiente utilizadas pelo `back/src/main/resources/application.properties`:
+```env
+DB_HOST=localhost
+DB_USER=postgres
+DB_PASSWORD=postgres
+DBNAME=freeplayzone
+rawg=SUA_CHAVE_RAWG
+GOOGLE_API_KEY=SUA_CHAVE_GEMINI
 ```
-
-### 2. Configurar e Iniciar o Backend (`back/`)
-Configure as variáveis no `back/src/main/resources/application.properties`:
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/freeplayzone
-spring.datasource.username=seu_usuario
-spring.datasource.password=sua_senha
-api.rawg.key=SUA_CHAVE_RAWG
-api.gemini.key=SUA_CHAVE_GEMINI
-jwt.secret=SUA_CHAVE_SECRETA_JWT
-```
+*(Opcional: ajuste `api.security.token.secret` em `application.properties` para produção.)*
 
 Execute a API:
 ```bash
@@ -92,7 +91,7 @@ cd back
 ```
 > A API ficará disponível em `http://localhost:8080`.
 
-### 3. Configurar e Iniciar o Frontend (`front/`)
+### 4. Configurar e Iniciar o Frontend (`front/`)
 Em outro terminal:
 ```bash
 cd front
@@ -100,3 +99,9 @@ npm install
 npm run dev
 ```
 > A aplicação web estará acessível em `http://localhost:5173`.
+
+### 5. Testes Automatizados (JUnit 5 + Mockito)
+```bash
+cd back
+./mvnw test
+```
