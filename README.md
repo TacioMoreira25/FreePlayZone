@@ -1,5 +1,7 @@
 # 🎮 FreePlayZone
 
+[![FreePlayZone CI](https://github.com/TacioMoreira25/FreePlayZone/actions/workflows/ci.yml/badge.svg)](https://github.com/TacioMoreira25/FreePlayZone/actions/workflows/ci.yml)
+
 > **Plataforma Web Full Stack para catálogo, gerenciamento de biblioteca pessoal e recomendação inteligente de jogos gratuitos utilizando IA Generativa (Google Gemini + RAWG API) e autenticação stateless JWT.**
 
 ![Java](https://img.shields.io/badge/Java_17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
@@ -56,6 +58,19 @@ FreePlayZone/
 ```bash
 git clone https://github.com/TacioMoreira25/FreePlayZone.git
 cd FreePlayZone
+```
+
+### 2. Rodando com Docker Compose (PostgreSQL + Backend)
+```bash
+cp .env.example .env
+docker compose up --build
+```
+> O PostgreSQL e a API Spring Boot sobem integrados na porta `8080`.
+
+### 3. Testes Automatizados (JUnit 5 + Mockito)
+```bash
+cd back
+./mvnw test
 ```
 
 ### 2. Configurar e Iniciar o Backend (`back/`)
